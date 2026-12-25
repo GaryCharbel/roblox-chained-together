@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  policy:
+    name: Repository policy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/check-repo-policy.sh
+
+  format:
+    name: Format (StyLua)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned tools
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/install-tools.sh >> "$GITHUB_PATH"
+      - run: stylua --check src
+
+  lint:
+    name: Lint (Selene)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned tools
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/install-tools.sh >> "$GITHUB_PATH"
+      - run: selene src
+
+  build:
+    name: Build (Rojo)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned tools
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/install-tools.sh >> "$GITHUB_PATH"
+      - run: rojo build default.project.json --output build/game.rbxl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: game-rbxl
+          path: build/game.rbxl
+          retention-days: 7
