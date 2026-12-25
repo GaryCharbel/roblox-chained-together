@@ -52,7 +52,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/install-tools.sh >> "$GITHUB_PATH"
-      - run: rojo build default.project.json --output build/game.rbxl
+      - run: mkdir -p build && rojo build default.project.json --output build/game.rbxl
       - uses: actions/upload-artifact@v4
         with:
           name: game-rbxl
