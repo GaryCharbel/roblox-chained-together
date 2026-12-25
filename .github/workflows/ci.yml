@@ -30,7 +30,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/install-tools.sh >> "$GITHUB_PATH"
-      - run: stylua --check src
+      - run: stylua --check src tests
 
   lint:
     name: Lint (Selene)
@@ -41,7 +41,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/install-tools.sh >> "$GITHUB_PATH"
-      - run: selene src
+      - run: selene src tests
 
   build:
     name: Build (Rojo)
