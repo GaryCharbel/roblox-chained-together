@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local AmbienceMath = require(ReplicatedStorage.Shared.Ambience.AmbienceMath)
+local Attr = require(script.Parent.Attr)
 local Tagged = require(script.Parent.Tagged)
 
 type Swinger = {
@@ -26,15 +27,17 @@ function Sway.new()
 	local dirty = true
 
 	local stopWatching = Tagged.watch("Sway", function(inst)
-		if not inst:IsA("BasePart") then
+		if not Attr.expectPart(inst, "Sway") then
 			return nil
 		end
-		local height = (inst:GetAttribute("SwayPivot") :: number?) or 1
-		local pivot = inst.CFrame * CFrame.new(0, height, 0)
+		local part = inst :: BasePart
+		local height = Attr.number(part, "SwayPivot", 1, 0, 50)
+		-- pivot straight above the centre in world space, whatever the part's tilt
+		local pivot = CFrame.new(part.Position + Vector3.yAxis * height) * part.CFrame.Rotation
 		local s: Swinger = {
-			part = inst,
+			part = part,
 			pivot = pivot,
-			offset = pivot:Inverse() * inst.CFrame,
+			offset = pivot:Inverse() * part.CFrame,
 			phase = rng:NextNumber(0, math.pi * 2),
 			amplitude = rng:NextNumber(0.05, 0.11),
 			frequency = rng:NextNumber(0.25, 0.45),
@@ -45,6 +48,10 @@ function Sway.new()
 			local i = table.find(swingers, s)
 			if i then
 				table.remove(swingers, i)
+			end
+			-- if only the tag was removed, put the part back where it hangs at rest
+			if s.part.Parent then
+				s.part.CFrame = s.pivot * s.offset
 			end
 			dirty = true
 		end

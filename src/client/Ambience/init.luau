@@ -37,18 +37,55 @@ function Ambience.start()
 	folder.Name = "ClientAmbience"
 	folder.Parent = Workspace
 
-	local effects: { Effect } = {
-		Koi.new(folder),
-		Birds.new(folder),
-		Sway.new(),
-		SkyLanterns.new(folder),
+	-- Each effect is started and updated in isolation: if one fails, it is switched off and
+	-- reported once, and the others keep running.
+	local constructors: { { name: string, make: () -> Effect } } = {
+		{
+			name = "Koi",
+			make = function()
+				return Koi.new(folder)
+			end,
+		},
+		{
+			name = "Birds",
+			make = function()
+				return Birds.new(folder)
+			end,
+		},
+		{
+			name = "Sway",
+			make = function()
+				return Sway.new()
+			end,
+		},
+		{
+			name = "SkyLanterns",
+			make = function()
+				return SkyLanterns.new(folder)
+			end,
+		},
 	}
+	local running: { { name: string, effect: Effect } } = {}
+	for _, c in constructors do
+		local ok, result = pcall(c.make)
+		if ok then
+			table.insert(running, { name = c.name, effect = result })
+		else
+			warn(`[Ambience] {c.name} could not start and is switched off: {result}`)
+		end
+	end
 
 	local clock = 0
 	RunService.RenderStepped:Connect(function(dt: number)
 		clock += dt
-		for _, effect in effects do
-			effect.update(clock, dt)
+		for i = #running, 1, -1 do
+			local entry = running[i]
+			local ok, err = pcall(entry.effect.update, clock, dt)
+			if not ok then
+				warn(`[Ambience] {entry.name} failed and is switched off: {err}`)
+				pcall(entry.effect.destroy)
+				table.remove(running, i)
+			end
 		end
 	end)
 end

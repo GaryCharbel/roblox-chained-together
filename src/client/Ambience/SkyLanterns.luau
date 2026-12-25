@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local AmbienceMath = require(ReplicatedStorage.Shared.Ambience.AmbienceMath)
+local Attr = require(script.Parent.Attr)
 local Tagged = require(script.Parent.Tagged)
 
 type Lantern = {
@@ -35,13 +36,13 @@ function SkyLanterns.new(parent: Instance)
 	local dirty = true
 
 	local stopWatching = Tagged.watch("SkyLanternZone", function(inst)
-		if not inst:IsA("BasePart") then
+		if not Attr.expectPart(inst, "SkyLanternZone") then
 			return nil
 		end
-		local zone = inst
-		local count = (zone:GetAttribute("Count") :: number?) or 14
-		local lifetime = (zone:GetAttribute("Lifetime") :: number?) or 60
-		local rise = (zone:GetAttribute("RiseSpeed") :: number?) or 1.6
+		local zone = inst :: BasePart
+		local count = Attr.number(zone, "Count", 14, 0, 60, true)
+		local lifetime = Attr.number(zone, "Lifetime", 60, 5, 600)
+		local rise = Attr.number(zone, "RiseSpeed", 1.6, 0.1, 20)
 		local mine: { Lantern } = {}
 		for _ = 1, count do
 			local p = Instance.new("Part")

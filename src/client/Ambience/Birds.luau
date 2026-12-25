@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local AmbienceMath = require(ReplicatedStorage.Shared.Ambience.AmbienceMath)
+local Attr = require(script.Parent.Attr)
 local Tagged = require(script.Parent.Tagged)
 
 type Bird = {
@@ -41,12 +42,13 @@ function Birds.new(parent: Instance)
 	local dirty = true
 
 	local stopWatching = Tagged.watch("BirdOrbit", function(inst)
-		if not inst:IsA("BasePart") then
+		if not Attr.expectPart(inst, "BirdOrbit") then
 			return nil
 		end
-		local count = (inst:GetAttribute("Count") :: number?) or 5
-		local radius = (inst:GetAttribute("Radius") :: number?) or 60
-		local speed = (inst:GetAttribute("Speed") :: number?) or 0.12
+		local anchor = inst :: BasePart
+		local count = Attr.number(anchor, "Count", 5, 0, 30, true)
+		local radius = Attr.number(anchor, "Radius", 60, 4, 2000)
+		local speed = Attr.number(anchor, "Speed", 0.12, -2, 2)
 		local dark = Color3.fromRGB(40, 38, 44)
 		local mine: { Bird } = {}
 		for _ = 1, count do
@@ -57,7 +59,7 @@ function Birds.new(parent: Instance)
 					makePart(parent, Vector3.new(2.2, 0.08, 0.8) * scale, dark),
 					makePart(parent, Vector3.new(2.2, 0.08, 0.8) * scale, dark),
 				},
-				center = inst.Position + Vector3.new(0, rng:NextNumber(-8, 8), 0),
+				center = anchor.Position + Vector3.new(0, rng:NextNumber(-8, 8), 0),
 				radius = radius * rng:NextNumber(0.7, 1.15),
 				speed = speed * rng:NextNumber(0.85, 1.15),
 				phase = rng:NextNumber(0, math.pi * 2),

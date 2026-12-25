@@ -4,7 +4,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local AmbienceMath = require(ReplicatedStorage.Shared.Ambience.AmbienceMath)
+local Attr = require(script.Parent.Attr)
 local Tagged = require(script.Parent.Tagged)
+
+local TURN_RATE = 0.9 -- radians per second
 
 local PATTERNS = {
 	{ Color3.fromRGB(255, 120, 40), Color3.fromRGB(250, 245, 235) },
@@ -22,6 +25,7 @@ type Fish = {
 	speed: number,
 	phase: number,
 	zone: BasePart,
+	sinceTarget: number,
 }
 
 local function makePart(parent: Instance, size: Vector3, color: Color3, mesh: Enum.MeshType?): BasePart
@@ -59,12 +63,12 @@ function Koi.new(parent: Instance)
 	local dirty = true
 
 	local stopWatching = Tagged.watch("KoiZone", function(inst)
-		if not inst:IsA("BasePart") then
+		if not Attr.expectPart(inst, "KoiZone") then
 			return nil
 		end
-		local zone = inst
+		local zone = inst :: BasePart
 		local mine: { Fish } = {}
-		local count = (zone:GetAttribute("Count") :: number?) or 6
+		local count = Attr.number(zone, "Count", 6, 0, 40, true)
 		for _ = 1, count do
 			local pattern = PATTERNS[rng:NextInteger(1, #PATTERNS)]
 			local length = rng:NextNumber(3, 4.5)
@@ -86,6 +90,7 @@ function Koi.new(parent: Instance)
 				speed = rng:NextNumber(1.2, 2.4),
 				phase = rng:NextNumber(0, math.pi * 2),
 				zone = zone,
+				sinceTarget = 0,
 			}
 			table.insert(fish, f)
 			table.insert(mine, f)
@@ -118,10 +123,15 @@ function Koi.new(parent: Instance)
 			return
 		end
 		for i, f in fish do
-			if (f.target - f.position).Magnitude < 2 then
+			-- A fish can't turn tighter than speed / turnRate, so it arrives within that radius;
+			-- a timeout also catches any target it keeps circling.
+			f.sinceTarget += dt
+			local arrival = f.speed / TURN_RATE + 0.75
+			if (f.target - f.position).Magnitude < arrival or f.sinceTarget > 12 then
 				f.target = randomPointIn(f.zone, rng)
+				f.sinceTarget = 0
 			end
-			f.position, f.heading = AmbienceMath.steer(f.position, f.heading, f.target, 0.9, f.speed, dt)
+			f.position, f.heading = AmbienceMath.steer(f.position, f.heading, f.target, TURN_RATE, f.speed, dt)
 			local wiggle = AmbienceMath.swayAngle(t, f.phase, 0.12, 1.6)
 			local base = CFrame.new(f.position) * CFrame.Angles(0, f.heading + wiggle, 0)
 			local tailSwing = AmbienceMath.swayAngle(t, f.phase, 0.5, 2.4)
