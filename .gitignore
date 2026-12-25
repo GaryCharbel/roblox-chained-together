@@ -9,3 +9,7 @@ sourcemap.json
 /Packages
 /ServerPackages
 /DevPackages
+
+# Local-only docs: only README.md is published
+*.md
+!README.md
