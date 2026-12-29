@@ -12,7 +12,7 @@ local CONTEXT_NAME = "GameplayContext"
 
 -- Every group module, in the order they run each step. To add a group, add one require line.
 local GROUPS: { any } = {
-	-- Groups are added here as mechanics arrive (Chain, PlayerMovement, ...).
+	require(script.Chain),
 }
 
 local module = {}
@@ -29,7 +29,7 @@ local function ensureInputContext(player: Player)
 		created.Name = CONTEXT_NAME
 		context = created
 	end
-	assert(context ~= nil)
+	assert(context ~= nil, "InputContext was not created")
 	for _, group in GROUPS do
 		for _, spec in group.Actions or {} do
 			if context:FindFirstChild(spec.Name) == nil then
