@@ -1,0 +1,34 @@
+{
+  "name": "climb",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedFirst": {
+      "$path": "src/first"
+    },
+    "ReplicatedStorage": {
+      "Shared": {
+        "$path": "src/shared"
+      },
+      "Simulation": {
+        "$path": "src/simulation"
+      }
+    },
+    "ServerScriptService": {
+      "Server": {
+        "$path": "src/server"
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "Client": {
+          "$path": "src/climb"
+        }
+      }
+    },
+    "ServerStorage": {
+      "UnitTest": {
+        "$path": "tests"
+      }
+    }
+  }
+}

@@ -22,12 +22,24 @@ if [ ! -s "$defs" ]; then
 	mv "$defs.tmp" "$defs"
 fi
 
-rojo sourcemap default.project.json --output sourcemap.json
+# Each place has its own Rojo project; check each one's code against its own DataModel.
+check() {
+	local project="$1"
+	shift
+	local map="$cache/sourcemap-${project%%.*}.json"
+	rojo sourcemap "$project" --output "$map" >/dev/null
+	echo "typecheck: $project"
+	luau-lsp analyze \
+		--platform=roblox \
+		--sourcemap="$map" \
+		--definitions=@roblox="$defs" \
+		--flag:LuauSolverV2=false \
+		"$@"
+}
 
-luau-lsp analyze \
-	--platform=roblox \
-	--sourcemap=sourcemap.json \
-	--definitions=@roblox="$defs" \
-	--flag:LuauSolverV2=false \
-	src tests
+# Lobby place, then the climb place (Server Authority simulation).
+check default.project.json src/first src/shared src/client src/server tests
+check climb.project.json src/simulation src/climb
+# Editors read sourcemap.json; keep it on the lobby project.
+rojo sourcemap default.project.json --output sourcemap.json >/dev/null
 echo "typecheck: no type errors"

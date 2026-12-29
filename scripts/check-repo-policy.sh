@@ -35,10 +35,12 @@ for f in LICENSE .gitignore README.md default.project.json rokit.toml stylua.tom
 	[ -f "$f" ] || problem "required file '$f' is missing" "restore $f"
 done
 
-# 5. Every path in default.project.json exists
-paths="$(grep -oE '"\$path"[[:space:]]*:[[:space:]]*"[^"]+"' default.project.json | sed -E 's/.*"([^"]+)"$/\1/')"
-for p in $paths; do
-	[ -e "$p" ] || problem "default.project.json points to '$p', which does not exist" "create $p or fix the path"
+# 5. Every path in every Rojo project file exists
+for project in *.project.json; do
+	paths="$(grep -oE '"\$path"[[:space:]]*:[[:space:]]*"[^"]+"' "$project" | sed -E 's/.*"([^"]+)"$/\1/')"
+	for p in $paths; do
+		[ -e "$p" ] || problem "$project points to '$p', which does not exist" "create $p or fix the path"
+	done
 done
 
 if [ "$fail" -eq 0 ]; then
