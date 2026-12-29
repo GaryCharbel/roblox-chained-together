@@ -54,22 +54,26 @@ fetch() {
 rojo_v="$(pin rojo)"
 stylua_v="$(pin stylua)"
 selene_v="$(pin selene)"
+luaulsp_v="$(pin luau-lsp)"
 
 case "$os" in
 	linux)
 		fetch rojo-rbx/rojo "v$rojo_v" "rojo-$rojo_v-linux-x86_64.zip" rojo
 		fetch JohnnyMorganz/StyLua "v$stylua_v" "stylua-linux-x86_64.zip" stylua
 		fetch Kampfkarren/selene "$selene_v" "selene-$selene_v-linux.zip" selene
+		fetch JohnnyMorganz/luau-lsp "$luaulsp_v" "luau-lsp-linux-x86_64.zip" luau-lsp
 		;;
 	windows)
 		fetch rojo-rbx/rojo "v$rojo_v" "rojo-$rojo_v-windows-x86_64.zip" rojo
 		fetch JohnnyMorganz/StyLua "v$stylua_v" "stylua-windows-x86_64.zip" stylua
 		fetch Kampfkarren/selene "$selene_v" "selene-$selene_v-windows.zip" selene
+		fetch JohnnyMorganz/luau-lsp "$luaulsp_v" "luau-lsp-win64.zip" luau-lsp
 		;;
 	macos)
 		fetch rojo-rbx/rojo "v$rojo_v" "rojo-$rojo_v-macos-aarch64.zip" rojo
 		fetch JohnnyMorganz/StyLua "v$stylua_v" "stylua-macos-aarch64.zip" stylua
 		fetch Kampfkarren/selene "$selene_v" "selene-$selene_v-macos.zip" selene
+		fetch JohnnyMorganz/luau-lsp "$luaulsp_v" "luau-lsp-macos.zip" luau-lsp
 		;;
 esac
 

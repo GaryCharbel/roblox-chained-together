@@ -43,6 +43,20 @@ jobs:
         run: bash scripts/install-tools.sh >> "$GITHUB_PATH"
       - run: selene src tests
 
+  types:
+    name: Types (luau-lsp)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned tools
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/install-tools.sh >> "$GITHUB_PATH"
+      - name: Type-check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/typecheck.sh
+
   build:
     name: Build (Rojo)
     runs-on: ubuntu-latest
