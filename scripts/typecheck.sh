@@ -38,8 +38,24 @@ check() {
 }
 
 # Lobby place, then the climb place (Server Authority simulation).
-check default.project.json src/first src/shared src/client src/server tests
-check climb.project.json src/simulation src/climb
+lobby_dirs=(src/first src/shared src/client src/server tests)
+climb_dirs=(src/simulation src/climb)
+
+# Every source folder must be checked by one of the lists above; a new folder that isn't
+# would otherwise be skipped silently.
+for dir in src/*/; do
+	dir="${dir%/}"
+	case " ${lobby_dirs[*]} ${climb_dirs[*]} " in
+	*" $dir "*) ;;
+	*)
+		echo "typecheck: $dir is not type-checked. Add it to lobby_dirs or climb_dirs in scripts/typecheck.sh." >&2
+		exit 1
+		;;
+	esac
+done
+
+check default.project.json "${lobby_dirs[@]}"
+check climb.project.json "${climb_dirs[@]}"
 # Editors read sourcemap.json; keep it on the lobby project.
 rojo sourcemap default.project.json --output sourcemap.json >/dev/null
 echo "typecheck: no type errors"

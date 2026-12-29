@@ -2,6 +2,12 @@
   "name": "climb",
   "tree": {
     "$className": "DataModel",
+    "Workspace": {
+      "$ignoreUnknownInstances": true,
+      "$properties": {
+        "AuthorityMode": "Server"
+      }
+    },
     "ReplicatedFirst": {
       "$path": "src/first"
     },

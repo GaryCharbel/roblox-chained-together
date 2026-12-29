@@ -29,7 +29,7 @@ local function ensureInputContext(player: Player)
 		created.Name = CONTEXT_NAME
 		context = created
 	end
-	assert(context ~= nil, "InputContext was not created")
+	assert(context ~= nil, "GameplayContext was not created")
 	for _, group in GROUPS do
 		for _, spec in group.Actions or {} do
 			if context:FindFirstChild(spec.Name) == nil then
@@ -72,7 +72,7 @@ function module.Simulate(deltaTime: number)
 		end
 		local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		local humanoid = character:FindFirstChildOfClass("Humanoid")
-		local context = player:FindFirstChild(CONTEXT_NAME)
+		local context = player:FindFirstChild(CONTEXT_NAME) :: InputContext?
 		if root == nil or humanoid == nil or context == nil then
 			continue -- not ready yet: skip, never wait
 		end
