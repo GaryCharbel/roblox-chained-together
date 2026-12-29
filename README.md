@@ -1,6 +1,6 @@
 # roblox-chained-together
 
-[![Status: in planning](https://img.shields.io/badge/status-in%20planning-E0773B)](#roadmap)
+[![Status: in development](https://img.shields.io/badge/status-in%20development-E0773B)](#roadmap)
 [![Roblox · Luau](https://img.shields.io/badge/Roblox-Luau-1E2A3A)](#how-it-will-work)
 [![Co-op: up to 4](https://img.shields.io/badge/co--op-up%20to%204%20players-E0773B)](#chained-co-op)
 [![Monetization: cosmetic only](https://img.shields.io/badge/monetization-cosmetic%20only-7FA7C9)](#two-promises)
@@ -10,7 +10,11 @@ A Roblox climbing game about one enormous mountain and the friends you are **cha
 
 The mountain is one continuous climb, from forgotten ruins at the bottom through jungles, factories, ice and fire, floating islands and finally places that should not exist. At the top waits the climber who reached the summit first and never came back down.
 
-**In planning: nothing to play yet.** The design is written and the build is split into milestones. This page describes what is being built and will gain screenshots and clips as each part ships. *The name is a working title; the game's real name is still being decided.*
+<p align="center">
+  <img src="docs/img/loading-screen.jpg" alt="The loading screen: a painted snow-capped mountain at dusk across a still lake, a red torii gate standing in the water, cherry blossoms framing the corners. Centred over it are the words A CO-OP CLIMB, the title ASCENT, a gold chain ornament, the C.R.W.N. crown logo, a progress bar and a lore line reading One climber reached the summit. They never came back down." width="100%">
+</p>
+
+**In development: not playable yet.** The lobby and the loading screen are built; the climb itself is next. This page describes what is being built and gains screenshots and clips as each part ships. *ASCENT is a working title; the game's real name is still being decided.* Made by **C.R.W.N.** (*Champions Rise When Needed*).
 
 ## What it will be
 
@@ -144,8 +148,8 @@ Built one part at a time: a part ships only when it is finished and tested.
 
 | | Milestone | What it covers |
 |:-:|---|---|
-| ⏳ | **0 · Setup** | Repository, toolchain, formatting and linting, CI pipeline |
-| 🗓️ | **1 · Playable prototype** | A short test climb with basic movement, one chain between two players, a checkpoint |
+| ✅ | **0 · Setup** | Repository, toolchain, formatting, linting, type checking, CI pipeline |
+| ⏳ | **1 · Playable prototype** | A short test climb with basic movement, one chain between two players, a checkpoint |
 | 🗓️ | **2 · Technical foundation** | Full movement, chain physics and formations, solo and co-op, parties, private servers, saving, checkpoints, camera, basic HUD, a test area |
 | 🗓️ | **3 · Vertical slice** | The first regions fully built and polished, with music, as a sample of the finished game |
 | 🗓️ | **4 · Core systems** | Story and the Champion, speedrun timer and leaderboards, currency, shop, cosmetics, achievements |
