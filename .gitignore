@@ -15,3 +15,6 @@ sourcemap.json
 !README.md
 .tools/
 build/
+
+# Local tool state (agent worktrees, settings)
+.claude/
