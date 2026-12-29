@@ -37,6 +37,7 @@ done
 
 # 5. Every path in every Rojo project file exists
 for project in *.project.json; do
+	[ -e "$project" ] || continue # no project files at all (rule 4 reports the missing default)
 	paths="$(grep -oE '"\$path"[[:space:]]*:[[:space:]]*"[^"]+"' "$project" | sed -E 's/.*"([^"]+)"$/\1/')"
 	for p in $paths; do
 		[ -e "$p" ] || problem "$project points to '$p', which does not exist" "create $p or fix the path"
