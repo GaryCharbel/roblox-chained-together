@@ -80,7 +80,11 @@ function Ambience.start()
 		clock += dt
 		for i = #running, 1, -1 do
 			local entry = running[i]
-			local ok, err = pcall(entry.effect.update, clock, dt)
+			-- The wrapper's return type gives pcall a slot for the error message.
+			local ok, err = pcall(function(): string?
+				entry.effect.update(clock, dt)
+				return nil
+			end)
 			if not ok then
 				warn(`[Ambience] {entry.name} failed and is switched off: {err}`)
 				pcall(entry.effect.destroy)
