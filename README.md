@@ -11,7 +11,7 @@ A Roblox climbing game about one enormous mountain and the friends you are **cha
 The mountain is one continuous climb, from forgotten ruins at the bottom through jungles, factories, ice and fire, floating islands and finally places that should not exist. At the top waits the climber who reached the summit first and never came back down.
 
 <p align="center">
-  <img src="docs/img/loading-screen.jpg" alt="The loading screen: a painted snow-capped mountain at dusk across a still lake, a red torii gate standing in the water, cherry blossoms framing the corners. Centred over it are the words A CO-OP CLIMB, the title ASCENT, a gold chain ornament, the C.R.W.N. crown logo, a progress bar and a lore line reading One climber reached the summit. They never came back down." width="100%">
+  <img src="docs/img/loading-screen.jpg" alt="The loading screen: a painted snow-capped mountain at dusk across a still lake, a red torii gate standing in the water, cherry blossoms framing the corners. Centred over it are the words A CO-OP CLIMB, the title ASCENT, a gold chain ornament, the C.R.W.N. crown logo with the motto Champions Rise When Needed, a progress bar and a lore line reading One climber reached the summit. They never came back down." width="100%">
 </p>
 
 **In development: not playable yet.** The lobby and the loading screen are built; the climb itself is next. This page describes what is being built and gains screenshots and clips as each part ships. *ASCENT is a working title; the game's real name is still being decided.* Made by **C.R.W.N.** (*Champions Rise When Needed*).

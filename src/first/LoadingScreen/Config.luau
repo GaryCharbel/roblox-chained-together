@@ -4,12 +4,13 @@ local Config = {
 	-- Working title until the official name is chosen. Change it here only.
 	Title = "ASCENT",
 	Kicker = "A CO-OP CLIMB",
-	-- Studio credit under the title. StudioLogo (the C.R.W.N. lockup with motto) is shown when set;
-	-- otherwise the Studio and StudioMotto text. Empty Studio hides the credit entirely.
+	-- Studio credit under the title: StudioLogo (the C.R.W.N. crown wordmark) when set, otherwise the
+	-- Studio text; StudioMotto shows as real text underneath so it stays readable at any size.
+	-- Empty Studio hides the credit entirely.
 	Studio = "C.R.W.N.",
 	StudioMotto = "Champions Rise When Needed",
-	StudioLogo = "rbxassetid://82445827980993",
-	StudioLogoAspect = 971 / 537, -- logo width / height
+	StudioLogo = "rbxassetid://94935767067569",
+	StudioLogoAspect = 971 / 411, -- logo width / height
 
 	-- Background art as side-by-side tiles (Roblox caps each image at 1024 px, so a sharp
 	-- full-HD background is split into tiles). BackgroundSize is the full art size in pixels.

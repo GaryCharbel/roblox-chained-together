@@ -335,33 +335,35 @@ for i = 1, 5 do
 end
 rule(7, true)
 
-if Config.Studio ~= "" and Config.StudioLogo ~= "" then
-	-- The studio lockup (crown, C.R.W.N., motto), never smaller than readable on phones.
-	new("ImageLabel", {
-		Name = "Credit",
-		LayoutOrder = 4,
-		Size = UDim2.fromScale(1, 0.24),
-		BackgroundTransparency = 1,
-		Image = Config.StudioLogo,
-		ScaleType = Enum.ScaleType.Fit,
-		Parent = centre,
-	}, {
-		new("UIAspectRatioConstraint", { AspectRatio = Config.StudioLogoAspect }),
-		new("UISizeConstraint", { MinSize = Vector2.new(120, 66) }),
-	})
-elseif Config.Studio ~= "" then
-	new("TextLabel", {
-		Name = "Credit",
-		LayoutOrder = 4,
-		Size = UDim2.fromScale(1, 0.07),
-		BackgroundTransparency = 1,
-		Text = string.upper(Config.Studio),
-		TextScaled = true,
-		Font = Enum.Font.GothamBold,
-		TextColor3 = CREAM,
-		TextTransparency = 0.1,
-		Parent = centre,
-	}, { new("UITextSizeConstraint", { MinTextSize = 16, MaxTextSize = 40 }) })
+if Config.Studio ~= "" then
+	if Config.StudioLogo ~= "" then
+		-- The studio wordmark (crown and C.R.W.N.), never smaller than readable on phones.
+		new("ImageLabel", {
+			Name = "Credit",
+			LayoutOrder = 4,
+			Size = UDim2.fromScale(1, 0.17),
+			BackgroundTransparency = 1,
+			Image = Config.StudioLogo,
+			ScaleType = Enum.ScaleType.Fit,
+			Parent = centre,
+		}, {
+			new("UIAspectRatioConstraint", { AspectRatio = Config.StudioLogoAspect }),
+			new("UISizeConstraint", { MinSize = Vector2.new(110, 46) }),
+		})
+	else
+		new("TextLabel", {
+			Name = "Credit",
+			LayoutOrder = 4,
+			Size = UDim2.fromScale(1, 0.07),
+			BackgroundTransparency = 1,
+			Text = string.upper(Config.Studio),
+			TextScaled = true,
+			Font = Enum.Font.GothamBold,
+			TextColor3 = CREAM,
+			TextTransparency = 0.1,
+			Parent = centre,
+		}, { new("UITextSizeConstraint", { MinTextSize = 16, MaxTextSize = 40 }) })
+	end
 	if Config.StudioMotto ~= "" then
 		new("TextLabel", {
 			Name = "Motto",
@@ -374,7 +376,10 @@ elseif Config.Studio ~= "" then
 			TextColor3 = GOLD,
 			TextTransparency = 0.05,
 			Parent = centre,
-		}, { new("UITextSizeConstraint", { MinTextSize = 12, MaxTextSize = 24 }) })
+		}, {
+			new("UITextSizeConstraint", { MinTextSize = 12, MaxTextSize = 24 }),
+			new("UIStroke", { Color = INK, Thickness = 1, Transparency = 0.5 }),
+		})
 	end
 end
 
