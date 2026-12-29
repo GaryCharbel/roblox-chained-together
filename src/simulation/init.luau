@@ -12,7 +12,7 @@ local CONTEXT_NAME = "GameplayContext"
 
 -- Every group module, in the order they run each step. To add a group, add one require line.
 local GROUPS: { any } = {
-	-- Groups are added here as mechanics arrive (Chain, PlayerMovement, ...).
+	require(script.Chain),
 }
 
 local module = {}
