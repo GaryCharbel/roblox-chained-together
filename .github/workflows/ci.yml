@@ -66,9 +66,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/install-tools.sh >> "$GITHUB_PATH"
-      - run: mkdir -p build && rojo build default.project.json --output build/game.rbxl
+      - run: |
+          mkdir -p build
+          rojo build default.project.json --output build/lobby.rbxl
+          rojo build climb.project.json --output build/climb.rbxl
       - uses: actions/upload-artifact@v4
         with:
-          name: game-rbxl
-          path: build/game.rbxl
+          name: places-rbxl
+          path: build/*.rbxl
           retention-days: 7

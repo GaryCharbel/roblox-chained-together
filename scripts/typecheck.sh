@@ -22,12 +22,40 @@ if [ ! -s "$defs" ]; then
 	mv "$defs.tmp" "$defs"
 fi
 
-rojo sourcemap default.project.json --output sourcemap.json
+# Each place has its own Rojo project; check each one's code against its own DataModel.
+check() {
+	local project="$1"
+	shift
+	local map="$cache/sourcemap-${project%%.*}.json"
+	rojo sourcemap "$project" --output "$map" >/dev/null
+	echo "typecheck: $project"
+	luau-lsp analyze \
+		--platform=roblox \
+		--sourcemap="$map" \
+		--definitions=@roblox="$defs" \
+		--flag:LuauSolverV2=false \
+		"$@"
+}
 
-luau-lsp analyze \
-	--platform=roblox \
-	--sourcemap=sourcemap.json \
-	--definitions=@roblox="$defs" \
-	--flag:LuauSolverV2=false \
-	src tests
+# Lobby place, then the climb place (Server Authority simulation).
+lobby_dirs=(src/first src/shared src/client src/server tests)
+climb_dirs=(src/simulation src/climb)
+
+# Every source folder must be checked by one of the lists above; a new folder that isn't
+# would otherwise be skipped silently.
+for dir in src/*/; do
+	dir="${dir%/}"
+	case " ${lobby_dirs[*]} ${climb_dirs[*]} " in
+	*" $dir "*) ;;
+	*)
+		echo "typecheck: $dir is not type-checked. Add it to lobby_dirs or climb_dirs in scripts/typecheck.sh." >&2
+		exit 1
+		;;
+	esac
+done
+
+check default.project.json "${lobby_dirs[@]}"
+check climb.project.json "${climb_dirs[@]}"
+# Editors read sourcemap.json; keep it on the lobby project.
+rojo sourcemap default.project.json --output sourcemap.json >/dev/null
 echo "typecheck: no type errors"

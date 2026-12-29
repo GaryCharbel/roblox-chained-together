@@ -30,15 +30,25 @@ if [ -n "$places" ]; then
 $places" "git rm --cached <file>; keep code in src/"
 fi
 
+# 3b. No embedded git repositories (gitlinks) are tracked, e.g. a local worktree added by accident
+gitlinks="$(git ls-files -s | awk '$1 == "160000" { print $4 }' || true)"
+if [ -n "$gitlinks" ]; then
+	problem "embedded git repositories are tracked:
+$gitlinks" "git rm --cached <path>, and add the folder to .gitignore"
+fi
+
 # 4. Required files exist
 for f in LICENSE .gitignore README.md default.project.json rokit.toml stylua.toml selene.toml; do
 	[ -f "$f" ] || problem "required file '$f' is missing" "restore $f"
 done
 
-# 5. Every path in default.project.json exists
-paths="$(grep -oE '"\$path"[[:space:]]*:[[:space:]]*"[^"]+"' default.project.json | sed -E 's/.*"([^"]+)"$/\1/')"
-for p in $paths; do
-	[ -e "$p" ] || problem "default.project.json points to '$p', which does not exist" "create $p or fix the path"
+# 5. Every path in every Rojo project file exists
+for project in *.project.json; do
+	[ -e "$project" ] || continue # no project files at all (rule 4 reports the missing default)
+	paths="$(grep -oE '"\$path"[[:space:]]*:[[:space:]]*"[^"]+"' "$project" | sed -E 's/.*"([^"]+)"$/\1/')"
+	for p in $paths; do
+		[ -e "$p" ] || problem "$project points to '$p', which does not exist" "create $p or fix the path"
+	done
 done
 
 if [ "$fail" -eq 0 ]; then

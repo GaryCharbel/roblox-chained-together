@@ -1,0 +1,1 @@
+-- Climb place client entry point. Client-only visuals (the chain renderer, HUD) start from here.
