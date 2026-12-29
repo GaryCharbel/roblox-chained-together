@@ -4,15 +4,26 @@ local Config = {
 	-- Working title until the official name is chosen. Change it here only.
 	Title = "ASCENT",
 	Kicker = "A CO-OP CLIMB",
-	-- Studio credit under the title. Empty string hides the credit line (and the motto).
+	-- Studio credit under the title: StudioLogo (the C.R.W.N. crown wordmark) when set, otherwise the
+	-- Studio text; StudioMotto shows as real text underneath so it stays readable at any size.
+	-- Empty Studio hides the credit entirely.
 	Studio = "C.R.W.N.",
 	StudioMotto = "Champions Rise When Needed",
+	StudioLogo = "rbxassetid://94935767067569",
+	StudioLogoAspect = 971 / 411, -- logo width / height
 
 	-- Background art as side-by-side tiles (Roblox caps each image at 1024 px, so a sharp
 	-- full-HD background is split into tiles). BackgroundSize is the full art size in pixels.
-	-- Stand-in: a capture of the mountain over the lake, until the designed art arrives.
-	BackgroundTiles = { "rbxassetid://105168060796177", "rbxassetid://112540222036778" },
-	BackgroundSize = Vector2.new(1428, 804),
+	-- Tiles are listed row by row, left to right; BackgroundColumns says how many per row.
+	-- Art: painted Fuji at dusk with the torii and cherry blossoms (2048 x 1152, 2 x 2 tiles).
+	BackgroundTiles = {
+		"rbxassetid://117414083892899",
+		"rbxassetid://97406808136369",
+		"rbxassetid://84564104422621",
+		"rbxassetid://115125802135725",
+	},
+	BackgroundColumns = 2,
+	BackgroundSize = Vector2.new(2048, 1152),
 	-- Optional logo image (transparent PNG). Empty string shows the Title text instead.
 	LogoImage = "",
 	LogoAspect = 2.4, -- logo width / height

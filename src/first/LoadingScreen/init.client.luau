@@ -109,14 +109,17 @@ local art = new("Frame", {
 	Parent = root,
 })
 local artScale = new("UIScale", { Scale = 1.04, Parent = art })
-local tileCount = #Config.BackgroundTiles
+local columns = math.max(Config.BackgroundColumns, 1)
+local rows = math.max(math.ceil(#Config.BackgroundTiles / columns), 1)
 for i, image in Config.BackgroundTiles do
+	local column = (i - 1) % columns
+	local row = (i - 1) // columns
 	new("ImageLabel", {
 		Name = "Tile" .. i,
 		Image = image,
 		ScaleType = Enum.ScaleType.Stretch,
-		Position = UDim2.fromScale((i - 1) / tileCount, 0),
-		Size = UDim2.fromScale(1 / tileCount, 1),
+		Position = UDim2.fromScale(column / columns, row / rows),
+		Size = UDim2.fromScale(1 / columns, 1 / rows),
 		BackgroundTransparency = 1,
 		Parent = art,
 	})
@@ -148,9 +151,9 @@ new("Frame", {
 			ColorSequenceKeypoint.new(1, ROSE),
 		}),
 		Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 0.4),
-			NumberSequenceKeypoint.new(0.55, 0.66),
-			NumberSequenceKeypoint.new(1, 0.52),
+			NumberSequenceKeypoint.new(0, 0.72),
+			NumberSequenceKeypoint.new(0.55, 0.9),
+			NumberSequenceKeypoint.new(1, 0.8),
 		}),
 	}),
 })
@@ -170,7 +173,7 @@ for _, side in { { 0, 90 }, { 1, 270 }, { 0, 0 }, { 1, 180 } } do
 		new("UIGradient", {
 			Rotation = side[2],
 			Transparency = NumberSequence.new({
-				NumberSequenceKeypoint.new(0, 0.15),
+				NumberSequenceKeypoint.new(0, 0.5),
 				NumberSequenceKeypoint.new(1, 1),
 			}),
 		}),
@@ -333,18 +336,34 @@ end
 rule(7, true)
 
 if Config.Studio ~= "" then
-	new("TextLabel", {
-		Name = "Credit",
-		LayoutOrder = 4,
-		Size = UDim2.fromScale(1, 0.07),
-		BackgroundTransparency = 1,
-		Text = string.upper(Config.Studio),
-		TextScaled = true,
-		Font = Enum.Font.GothamBold,
-		TextColor3 = CREAM,
-		TextTransparency = 0.1,
-		Parent = centre,
-	}, { new("UITextSizeConstraint", { MinTextSize = 16, MaxTextSize = 40 }) })
+	if Config.StudioLogo ~= "" then
+		-- The studio wordmark (crown and C.R.W.N.), never smaller than readable on phones.
+		new("ImageLabel", {
+			Name = "Credit",
+			LayoutOrder = 4,
+			Size = UDim2.fromScale(1, 0.17),
+			BackgroundTransparency = 1,
+			Image = Config.StudioLogo,
+			ScaleType = Enum.ScaleType.Fit,
+			Parent = centre,
+		}, {
+			new("UIAspectRatioConstraint", { AspectRatio = Config.StudioLogoAspect }),
+			new("UISizeConstraint", { MinSize = Vector2.new(110, 46) }),
+		})
+	else
+		new("TextLabel", {
+			Name = "Credit",
+			LayoutOrder = 4,
+			Size = UDim2.fromScale(1, 0.07),
+			BackgroundTransparency = 1,
+			Text = string.upper(Config.Studio),
+			TextScaled = true,
+			Font = Enum.Font.GothamBold,
+			TextColor3 = CREAM,
+			TextTransparency = 0.1,
+			Parent = centre,
+		}, { new("UITextSizeConstraint", { MinTextSize = 16, MaxTextSize = 40 }) })
+	end
 	if Config.StudioMotto ~= "" then
 		new("TextLabel", {
 			Name = "Motto",
@@ -357,7 +376,10 @@ if Config.Studio ~= "" then
 			TextColor3 = GOLD,
 			TextTransparency = 0.05,
 			Parent = centre,
-		}, { new("UITextSizeConstraint", { MinTextSize = 12, MaxTextSize = 24 }) })
+		}, {
+			new("UITextSizeConstraint", { MinTextSize = 12, MaxTextSize = 24 }),
+			new("UIStroke", { Color = INK, Thickness = 1, Transparency = 0.5 }),
+		})
 	end
 end
 
