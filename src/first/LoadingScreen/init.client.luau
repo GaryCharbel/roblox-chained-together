@@ -13,7 +13,10 @@ local ReplicatedFirst = game:GetService("ReplicatedFirst")
 local RunService = game:GetService("RunService")
 local StarterGui = game:GetService("StarterGui")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 
+-- ReplicatedFirst's children replicate before its scripts run, so direct requires are safe
+-- (and keep the modules' types visible to the type checker).
 local Config = require(script.Config)
 local LoadingMath = require(script.LoadingMath)
 
@@ -34,15 +37,25 @@ local ROSE = Color3.fromRGB(214, 132, 140)
 local GOLD = Color3.fromRGB(255, 206, 128)
 local CREAM = Color3.fromRGB(250, 240, 226)
 
-local function new(className: string, props: { [string]: any }, children: { Instance }?): any
+local function new(className: string, props: { [string]: any }, children: { any }?): any
 	local inst = Instance.new(className)
 	for k, v in props do
 		(inst :: any)[k] = v
 	end
-	for _, c in children or {} do
-		c.Parent = inst
+	if children then
+		for _, c in children do
+			(c :: Instance).Parent = inst
+		end
 	end
 	return inst
+end
+
+-- Looping tweens, cancelled when the screen closes.
+local tweens: { Tween } = {}
+local function play(tween: Tween): Tween
+	table.insert(tweens, tween)
+	tween:Play()
+	return tween
 end
 
 local function corner(radius: UDim?): UICorner
@@ -59,12 +72,31 @@ local gui = new("ScreenGui", {
 	DisplayOrder = 1000,
 	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 })
-local root = new("CanvasGroup", {
+-- A plain Frame while loading (a full-screen CanvasGroup would redraw off-screen every frame,
+-- which is costly on phones); it moves into a CanvasGroup only for the final fade.
+local root = new("Frame", {
 	Name = "Root",
 	Size = UDim2.fromScale(1, 1),
 	BackgroundColor3 = INK,
 	BorderSizePixel = 0,
 	Parent = gui,
+})
+
+-- Controls and text that must stay clear of notches and rounded corners live in a second
+-- ScreenGui that respects the device's safe area; the background above fills the whole screen.
+local hudGui = new("ScreenGui", {
+	Name = "LoadingScreenHud",
+	IgnoreGuiInset = true,
+	ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets,
+	ResetOnSpawn = false,
+	DisplayOrder = 1001,
+	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+})
+local hud = new("Frame", {
+	Name = "Hud",
+	Size = UDim2.fromScale(1, 1),
+	BackgroundTransparency = 1,
+	Parent = hudGui,
 })
 
 -- Background art: tiles laid side by side at native resolution, sized to cover the screen
@@ -193,7 +225,7 @@ local centre = new("Frame", {
 	Position = UDim2.fromScale(0.5, 0.44),
 	Size = UDim2.fromScale(0.8, 0.52),
 	BackgroundTransparency = 1,
-	Parent = root,
+	Parent = hud,
 }, {
 	new("UIListLayout", {
 		FillDirection = Enum.FillDirection.Vertical,
@@ -310,9 +342,9 @@ if Config.Studio ~= "" then
 		TextScaled = true,
 		Font = Enum.Font.GothamBold,
 		TextColor3 = CREAM,
-		TextTransparency = 0.15,
+		TextTransparency = 0.1,
 		Parent = centre,
-	})
+	}, { new("UITextSizeConstraint", { MinTextSize = 16, MaxTextSize = 40 }) })
 	if Config.StudioMotto ~= "" then
 		new("TextLabel", {
 			Name = "Motto",
@@ -323,9 +355,9 @@ if Config.Studio ~= "" then
 			TextScaled = true,
 			Font = Enum.Font.GothamMedium,
 			TextColor3 = GOLD,
-			TextTransparency = 0.25,
+			TextTransparency = 0.05,
 			Parent = centre,
-		})
+		}, { new("UITextSizeConstraint", { MinTextSize = 12, MaxTextSize = 24 }) })
 	end
 end
 
@@ -336,7 +368,7 @@ local bottom = new("Frame", {
 	Position = UDim2.new(0.5, 0, 1, -28),
 	Size = UDim2.new(0.7, 0, 0, 92),
 	BackgroundTransparency = 1,
-	Parent = root,
+	Parent = hud,
 })
 local track = new("Frame", {
 	Name = "Track",
@@ -400,7 +432,7 @@ local tipLabel = new("TextLabel", {
 	Font = Enum.Font.Gotham,
 	TextColor3 = CREAM,
 	Parent = tipRow,
-}, { new("UITextSizeConstraint", { MaxTextSize = 20 }) })
+}, { new("UITextSizeConstraint", { MinTextSize = 14, MaxTextSize = 20 }) })
 
 -- Spinner: a ring whose stroke fades round to a tail, turning in the corner.
 local spinner = new("Frame", {
@@ -409,7 +441,7 @@ local spinner = new("Frame", {
 	Position = UDim2.new(1, -36, 1, -36),
 	Size = UDim2.fromOffset(30, 30),
 	BackgroundTransparency = 1,
-	Parent = root,
+	Parent = hud,
 }, { corner() })
 local spinStroke = new("UIStroke", { Color = CREAM, Thickness = 3, Parent = spinner })
 local spinGradient = new("UIGradient", {
@@ -424,9 +456,9 @@ local spinGradient = new("UIGradient", {
 -- Skip button, offered only if loading runs long.
 local skip = new("TextButton", {
 	Name = "Skip",
-	AnchorPoint = Vector2.new(1, 0),
-	Position = UDim2.new(1, -32, 0, 28),
-	Size = UDim2.fromOffset(110, 34),
+	AnchorPoint = Vector2.new(1, 1),
+	Position = UDim2.new(1, -24, 1, -78),
+	Size = UDim2.fromOffset(120, 44),
 	BackgroundColor3 = INK,
 	BackgroundTransparency = 0.4,
 	Text = "SKIP",
@@ -435,53 +467,85 @@ local skip = new("TextButton", {
 	TextColor3 = CREAM,
 	Visible = false,
 	AutoButtonColor = true,
-	Parent = root,
+	Parent = hud,
 }, { corner(UDim.new(0, 8)), new("UIStroke", { Color = CREAM, Transparency = 0.6, Thickness = 1 }) })
 
 gui.Parent = playerGui
+hudGui.Parent = playerGui
 coverScreen()
 
--- Hide Roblox's own HUD while loading; it can fail this early, so retry briefly.
-local function setCoreGui(enabled: boolean)
+-- Hide Roblox's own HUD while loading, remembering each element's setting so exactly that state
+-- comes back afterwards. SetCoreGuiEnabled can fail this early, so retry briefly.
+local savedCoreGui: { [Enum.CoreGuiType]: boolean } = {}
+local function hideCoreGui()
 	for _ = 1, 20 do
-		local ok = pcall(StarterGui.SetCoreGuiEnabled, StarterGui, Enum.CoreGuiType.All, enabled)
+		local ok = pcall(function()
+			for _, kind in Enum.CoreGuiType:GetEnumItems() do
+				if kind ~= Enum.CoreGuiType.All then
+					savedCoreGui[kind] = StarterGui:GetCoreGuiEnabled(kind)
+				end
+			end
+			StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All, false)
+		end)
 		if ok then
 			return
 		end
 		task.wait(0.1)
 	end
 end
-task.spawn(setCoreGui, false)
+local function restoreCoreGui()
+	for kind, enabled in savedCoreGui do
+		pcall(StarterGui.SetCoreGuiEnabled, StarterGui, kind, enabled)
+	end
+end
+task.spawn(hideCoreGui)
+
+-- Failsafe, armed as soon as the screen is up: whatever goes wrong below (even an error before
+-- the per-frame loop starts), the screen always closes and the HUD comes back.
+local finish: (() -> ())? = nil
+task.delay(Config.MaximumSeconds + 5, function()
+	if finish then
+		finish()
+	elseif gui.Parent then
+		restoreCoreGui()
+		gui:Destroy()
+		hudGui:Destroy()
+	end
+end)
 
 ------------------------------------------------------------------------------------------------
 -- Animate and track loading
 ------------------------------------------------------------------------------------------------
 if not reducedMotion then
-	TweenService
-		:Create(
+	play(
+		TweenService:Create(
 			artScale,
 			TweenInfo.new(40, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
 			{ Scale = 1.12 }
 		)
-		:Play()
-	TweenService:Create(
-		art,
-		TweenInfo.new(40, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
-		{ Position = UDim2.fromScale(0.485, 0.49) }
-	):Play()
-	for _, star in twinklers do
+	)
+	play(
 		TweenService:Create(
-			star,
-			TweenInfo.new(
-				rng:NextNumber(1.2, 3.4),
-				Enum.EasingStyle.Sine,
-				Enum.EasingDirection.InOut,
-				-1,
-				true,
-				rng:NextNumber(0, 2)
-			),
-			{ BackgroundTransparency = 0.9 }
-		):Play()
+			art,
+			TweenInfo.new(40, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+			{ Position = UDim2.fromScale(0.485, 0.49) }
+		)
+	)
+	for _, star in twinklers do
+		play(
+			TweenService:Create(
+				star,
+				TweenInfo.new(
+					rng:NextNumber(1.2, 3.4),
+					Enum.EasingStyle.Sine,
+					Enum.EasingDirection.InOut,
+					-1,
+					true,
+					rng:NextNumber(0, 2)
+				),
+				{ BackgroundTransparency = 0.9 }
+			)
+		)
 	end
 	title.TextTransparency = 1
 	TweenService
@@ -533,9 +597,21 @@ end)
 local function stageGameLoaded(): number
 	return if game:IsLoaded() then 1 else 0
 end
-local function stageAssets(): number
+local coreReadySince: number? = nil
+local function stageAssets(elapsed: number, coreReady: boolean): number
 	local remaining = ContentProvider.RequestQueueSize
 	peakQueue = math.max(peakQueue, remaining)
+	-- A live server keeps queueing small requests (streaming, late images), so a nearly empty
+	-- queue counts as done, and so does any queue once the game and character have been ready
+	-- for a few seconds. Never count assets done in the first second, before requests start.
+	if coreReady then
+		coreReadySince = coreReadySince or elapsed
+	else
+		coreReadySince = nil
+	end
+	if elapsed > 1 and (remaining <= 2 or (coreReadySince and elapsed - coreReadySince > 4)) then
+		return 1
+	end
 	return LoadingMath.queueFraction(peakQueue, remaining)
 end
 local function stageCharacter(): number
@@ -546,42 +622,73 @@ local function stageCharacter(): number
 	return 0
 end
 
-local function finish()
+finish = function()
 	if finished then
 		return
 	end
 	finished = true
-	local fade = TweenService:Create(
-		root,
-		TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-		{ GroupTransparency = 1 }
-	)
-	fade:Play()
-	fade.Completed:Wait()
-	setCoreGui(true)
+	for _, tween in tweens do
+		tween:Cancel()
+	end
+	-- Fade both layers together. CanvasGroups are used only for this short fade.
+	local fades: { Tween } = {}
+	for _, layer in { root, hud } do
+		local group = new("CanvasGroup", {
+			Name = "Fade",
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			Parent = layer.Parent,
+		})
+		layer.Parent = group
+		local fade = TweenService:Create(
+			group,
+			TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+			{ GroupTransparency = 1 }
+		)
+		fade:Play()
+		table.insert(fades, fade)
+	end
+	fades[#fades].Completed:Wait()
+	restoreCoreGui()
 	gui:Destroy()
+	hudGui:Destroy()
 end
 
-local connection: RBXScriptConnection
-connection = RunService.RenderStepped:Connect(function(dt: number)
+local function step(dt: number): boolean
 	local elapsed = os.clock() - startedAt
 
-	spinGradient.Rotation = (spinGradient.Rotation + dt * 300) % 360
+	if not reducedMotion then
+		spinGradient.Rotation = (spinGradient.Rotation + dt * 300) % 360
+	end
 	if #lines > 0 then
 		showTip(LoadingMath.tipIndex(elapsed, Config.TipPeriod, #lines, tipOffset))
 	end
 
-	local target = LoadingMath.target(stageGameLoaded(), stageAssets(), stageCharacter())
+	local gameLoaded, character = stageGameLoaded(), stageCharacter()
+	local assets = stageAssets(elapsed, gameLoaded == 1 and character == 1)
+	local target = LoadingMath.target(gameLoaded, assets, character)
 	shown = LoadingMath.ease(shown, target, 0.6, dt)
 	fill.Size = UDim2.fromScale(shown, 1)
 	percentLabel.Text = `LOADING {LoadingMath.percent(shown)}%`
 
 	if elapsed > Config.SkipAfterSeconds and not skip.Visible then
 		skip.Visible = true
+		if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
+			GuiService.SelectedObject = skip
+		end
 	end
 
 	local ready = shown >= 1 and elapsed >= Config.MinimumSeconds
-	if ready or skipped or elapsed >= Config.MaximumSeconds then
+	return ready or skipped or elapsed >= Config.MaximumSeconds
+end
+
+local connection: RBXScriptConnection
+connection = RunService.RenderStepped:Connect(function(dt: number)
+	local ok, done = pcall(step, dt)
+	if not ok then
+		warn(`[LoadingScreen] closing early after an error: {done}`)
+	end
+	if (not ok or done) and finish then
 		connection:Disconnect()
 		task.spawn(finish)
 	end

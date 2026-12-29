@@ -19,6 +19,10 @@ end
 -- game data 40%, assets 40%, player's character ready 20%.
 function LoadingMath.target(gameLoaded: number, assets: number, character: number): number
 	local t = gameLoaded * 0.4 + assets * 0.4 + character * 0.2
+	-- Snap away floating-point dust so a finished load is exactly 1 (the screen waits for 1).
+	if t > 1 - 1e-9 then
+		t = 1
+	end
 	return math.clamp(t, 0, 1)
 end
 

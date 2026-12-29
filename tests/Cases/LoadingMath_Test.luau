@@ -8,7 +8,7 @@ return function(t)
 		expect.equal(LoadingMath.queueFraction(0, 0), 1)
 	end)
 
-	-- Half the peak remaining is half loaded.
+	-- A quarter of the peak remaining is three quarters loaded.
 	t.test("queueFraction is the share already loaded", function()
 		expect.near(LoadingMath.queueFraction(200, 50), 0.75, 1e-9)
 	end)
@@ -20,7 +20,7 @@ return function(t)
 
 	-- The stage weights add up to a full bar.
 	t.test("target is full when every stage is done", function()
-		expect.near(LoadingMath.target(1, 1, 1), 1, 1e-9)
+		expect.equal(LoadingMath.target(1, 1, 1), 1)
 	end)
 
 	-- Game data and assets each count for 40%, the character for 20%.
